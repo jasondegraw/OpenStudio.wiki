@@ -2,7 +2,7 @@
 
 ### Contents
 1. [Design Your Work](#1-design-your-work)
-2. [Editing OpenStudio.idd](#2-editing-openstudio.idd)
+2. [Editing the OpenStudio IDD](#2-editing-the-openstudio-idd)
 3. [Model Object Source Code Files](#3-model-object-source-code-files)
     1. [ObjectName.hpp and ObjectName_Impl.hpp](#31-objectName.hpp-and-objectname_impl.hpp)
     2. [ObjectName.cpp](#31-objectname.cpp)
@@ -10,7 +10,7 @@
 ## 1. Design Your Work
 The first step in adding a new model object to OpenStudio is to think about what the object will do.  Think about why the object is being added, what OpenStudio user interfaces the object can be accessed from, what other objects the new object will have to interact with, and what special functionalities or operations will the new object need.  The whole purpose of the OpenStudio object model is to provide intelligent access to the OpenStudio model - this step is where we need to think about what intelligence this new object needs.  A design document should be developed which describes what fields the new object will have, what special methods it will have, and how the user will interact with the object in the OpenStudio user interfaces.  This document does not have to be very formal or in depth, a member of the OpenStudio team can help to review and refine this design.  Only after thinking through the initial design should you proceed to the next steps which implement that design.
 
-## 2. Editing OpenStudio.idd 
+## 2. Editing the OpenStudio IDD 
 EnergyPlus uses an .idd file that describes the fields that each object has, what can go in those fields, and provides defaults.  OpenStudio also has an .idd file that serves the same purpose; however, the EnergyPlus and OpenStudio .idd files aren't the same.  Thinking through what fields each object has (e.g. the data that is saved in an OSM file) is an important part of the design of a new OpenStudio object.  In many cases the new OpenStudio object will have very similar fields to an EnergyPlus object.  However, there are also cases where the OpenStudio object does not need certain fields, needs additional fields, or the object does not correspond to an EnergyPlus object at all!  Thinking about these concerns in the design is very important because if the fields of an OpenStudio object change the model object will need to be changed and code will have to be implemented to version translate old versions of the object to the new version.
 Once the object design is complete and all the fields are known, we can add a definition of the new object to the OpenStudio.idd file.  Depending on how similar the object is to an existing EnergyPlus object it may be useful to copy the idd entry for the EnergyPlus object to use as a starting point for the OpenStudio idd object.
  
