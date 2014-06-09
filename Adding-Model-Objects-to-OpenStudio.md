@@ -206,13 +206,26 @@ At this point, the rest of OpenStudio doesn't know about the new objects you hav
         ...
         #include <model/ObjectName_Impl.hpp>
 
-3. openstudiocore\src\model\CMakeLists.txt - this adds your files to the Visual Studio project
+3. Add file names to openstudiocore\src\model\CMakeLists.txt - this adds your files to the project build
 
         ObjectName.hpp
         ObjectName_Impl.hpp
         ObjectName.cpp
         ...
         ObjectName_Impl.hpp
+
+4. Add objects to the SWIG input files - this exports your model object to other languages using SWIG. The exact .i file will vary based on the object you are using. HVAC-related objects go in openstudiocore\src\model\ModelHVAC.i, and so on. There are also slightly different macros to use if your object is unique (i.e. at most one per model).
+
+        MODELOBJECT_TEMPLATES(ObjectName);
+        ...
+        SWIG_MODELOBJECT(ObjectName);
+
+5. Add schedule-type objects to openstudiocore\src\model\ScheduleTypeRegistry.cpp
+
+        {"ZoneHVACPackagedTerminalAirConditioner","Availability",
+         "availabilitySchedule",false,"Availability",0.0,1.0},
+
+Once you have made all of these changes you will need to build the project again (at this stage you can build only the openstudio_model project to save time).  The first time you try to build Visual Studio will detect the change to the CMakeLists.txt file and prompt you to stop the build and reload the project including the new files.  Press No at the prompt to begin building the entire project after reloading.  After the files have been added to the Visual Studio project (they will show up under openstudio_model) you can build the openstudio_model project.
 
 ## 4. Testing Your Code
 OpenStudio contains thousands of files.  In order to ensure that a change in one file doesn't break something in another file, tests are written for each new addition.  These tests are part of the OpenStudio source code and need to be run on your branch before you is integrated into OpenStudio.
