@@ -5,7 +5,7 @@
 2. [Editing the OpenStudio IDD](#2-editing-the-openstudio-idd)
 3. [Model Object Source Code Files](#3-model-object-source-code-files)
     1. [Header Files](#31-header-files)
-    2. [ObjectName.cpp](#31-objectname.cpp)
+    2. [Source File](#32-source-file)
 
 ## 1. Design Your Work
 The first step in adding a new model object to OpenStudio is to think about what the object will do.  Think about why the object is being added, what OpenStudio user interfaces the object can be accessed from, what other objects the new object will have to interact with, and what special functionalities or operations will the new object need.  The whole purpose of the OpenStudio object model is to provide intelligent access to the OpenStudio model - this step is where we need to think about what intelligence this new object needs.  A design document should be developed which describes what fields the new object will have, what special methods it will have, and how the user will interact with the object in the OpenStudio user interfaces.  This document does not have to be very formal or in depth, a member of the OpenStudio team can help to review and refine this design.  Only after thinking through the initial design should you proceed to the next steps which implement that design.
@@ -171,7 +171,7 @@ FanConstantVolume also has methods that set values, such as this method to set t
     /** Sets the value of the FanEfficiency field. **/
     void setFanEfficiency(double value);
 
-### 3.2 ObjectName.cpp
+### 3.2 Source File
 ObjectName.cpp is where the methods declared in the other files are actually written. For example, here is how setFanEfficiency is defined in FanConstantVolume.cpp:
 
     void FanConstantVolume::setFanEfficiency(double val)
