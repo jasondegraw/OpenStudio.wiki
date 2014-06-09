@@ -4,7 +4,7 @@
 1. [Design Your Work](#1-design-your-work)
 2. [Editing the OpenStudio IDD](#2-editing-the-openstudio-idd)
 3. [Model Object Source Code Files](#3-model-object-source-code-files)
-    1. [ObjectName.hpp and ObjectName_Impl.hpp](#31-objectName.hpp-and-objectname_impl.hpp)
+    1. [Header Files](#31-header-files)
     2. [ObjectName.cpp](#31-objectname.cpp)
 
 ## 1. Design Your Work
@@ -12,18 +12,18 @@ The first step in adding a new model object to OpenStudio is to think about what
 
 ## 2. Editing the OpenStudio IDD 
 EnergyPlus uses an .idd file that describes the fields that each object has, what can go in those fields, and provides defaults.  OpenStudio also has an .idd file that serves the same purpose; however, the EnergyPlus and OpenStudio .idd files aren't the same.  Thinking through what fields each object has (e.g. the data that is saved in an OSM file) is an important part of the design of a new OpenStudio object.  In many cases the new OpenStudio object will have very similar fields to an EnergyPlus object.  However, there are also cases where the OpenStudio object does not need certain fields, needs additional fields, or the object does not correspond to an EnergyPlus object at all!  Thinking about these concerns in the design is very important because if the fields of an OpenStudio object change the model object will need to be changed and code will have to be implemented to version translate old versions of the object to the new version.
-Once the object design is complete and all the fields are known, we can add a definition of the new object to the OpenStudio.idd file.  Depending on how similar the object is to an existing EnergyPlus object it may be useful to copy the idd entry for the EnergyPlus object to use as a starting point for the OpenStudio idd object.
+Once the object design is complete and all the fields are known, we can add a definition of the new object to the OpenStudio.idd file.  Depending on how similar the object is to an existing EnergyPlus object it may be useful to copy the IDD entry for the EnergyPlus object to use as a starting point for the OpenStudio IDD object.
  
 The OpenStudio.idd can be found at:
 
-C:\Projects\OpenStudio_branch\openstudiocore\resources\model\OpenStudio.idd
+    openstudiocore\resources\model\OpenStudio.idd
 
 Some particular notes:
 
 * OpenStudio idd objects are prefixed with OS: 
-* OpenStudio idd objects have a !handle field as the first field, you can copy this from another OpenStudio idd object to the top of the new idd object
-* If you used an existing EnergyPlus idd object as a starting point you will have to update field numbers as field indices change
-* OpenStudio tracks node names so you must add the \reference ConnectionObject to the !name field of HVAC components and \object-list ConnectionNames to nodes
+* OpenStudio idd objects have a **handle** field as the first field, you can copy this from another OpenStudio IDD object to the top of the new IDD object
+* If you used an existing EnergyPlus IDD object as a starting point you will have to update field numbers as field indices change
+* OpenStudio tracks node names so you must add the "\reference ConnectionObject" to the name field of HVAC components and "\object-list ConnectionNames" to nodes
 
 The last item means that this field in the EnergyPlus idd
 
@@ -149,14 +149,41 @@ The same object in the OpenStudio.idd:
           \retaincase
           \default General
 
-Once you have completed the idd entry for your OpenStudio model object you will need to build the OpenStudioCore project.  This is because a code generation step parses the idd and creates source files that change whenever the OpenStudio.idd file is updated.
+Note that the OpenStudio object's first field is a handle field and that all of the A fields are renumbered.
+
+Once you have completed the IDD entry for your OpenStudio model object you will need to build the OpenStudioCore project.  This is because a code generation step parses the IDD and creates source files that change whenever the OpenStudio.idd file is updated.
 
 ## 3. Model Object Source Code Files
-OpenStudio model objects are written using a "pointer to implementation" or pImpl idiom.  This means that each model object has a public wrapper class (which is what other people will use when programming with your model object) and a hidden impl class that actually modifies the data for the model object.  Multiple public wrappers may point to the same hidden impl as shown below:
+OpenStudio model objects are written using a "pointer to implementation" or pImpl idiom.  This means that each model object has a public wrapper class (which is what other people will use when programming with your model object) and a hidden impl class that actually modifies the data for the model object.  Multiple public wrappers may point to the same hidden impl class. The source code for a model object is divided into 3 main files:
 
-### 3.1 ObjectName.hpp and ObjectName_Impl.hpp
-ObjectName.hpp and the ObjectName_Impl.hpp files contain the declarations of the methods that the object has.  For example, FanConstantVolume has methods like this, which return the fan efficiency as a double (number).
+* ObjectName.hpp – public wrapper interface declaration 
+* ObjectName_Impl.hpp – hidden impl interface declaration
+* ObjectName.cpp – implementation code for public wrapper and impl 
+
+### 3.1 Header Files
+ObjectName.hpp and the ObjectName_Impl.hpp files contain the declarations of the methods that the object has.  For example, FanConstantVolume has methods like this, which return the fan efficiency as a double (number):
+
+    /** Returns the value of the FanEfficiency field. **/
+    double fanEfficiency();
+
+FanConstantVolume also has methods that set values, such as this method to set the fan efficiency when given a number (double).
+
+    /** Sets the value of the FanEfficiency field. **/
+    void setFanEfficiency(double value);
 
 ### 3.2 ObjectName.cpp
-ObjectName.cpp is where the methods declared in the other files are actually written.  
+ObjectName.cpp is where the methods declared in the other files are actually written. For example, here is how setFanEfficiency is defined in FanConstantVolume.cpp:
+
+    void FanConstantVolume::setFanEfficiency(double val)
+    {
+      getImpl<detail::FanConstantVolume_Impl>()->setFanEfficiency(val);
+    }
+
+Since FanConstantVolume is the wrapper object, it calls a method of the impl object that is defined as:
+
+    void FanConstantVolume_Impl::setFanEfficiency(double val)
+    {
+      this->setDouble(OS_Fan_ConstantVolumeFields::FanEfficiency,val);
+    }
+
  
