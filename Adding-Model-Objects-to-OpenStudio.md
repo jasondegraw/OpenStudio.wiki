@@ -20,23 +20,26 @@ The OpenStudio.idd can be found at:
 
 Some particular notes:
 
-* OpenStudio idd objects are prefixed with OS: 
-* OpenStudio idd objects have a **handle** field as the first field, you can copy this from another OpenStudio IDD object to the top of the new IDD object
-* If you used an existing EnergyPlus IDD object as a starting point you will have to update field numbers as field indices change
-* OpenStudio tracks node names so you must add the "\reference ConnectionObject" to the name field of HVAC components and "\object-list ConnectionNames" to nodes
+* OpenStudio IDD objects are prefixed with OS: 
+* OpenStudio IDD objects have a **handle** field as the first field, you can copy this from another OpenStudio IDD object to the top of the new IDD object:
 
-The last item means that this field in the EnergyPlus idd
+        A1, \field Handle
+            \type handle
+            \required-field
 
-    A4, \field Air Outlet Node Name
-        \required-field
-        \type node
+* If you used an existing EnergyPlus IDD object as a starting point you will have to update field numbers as field indices change (e.g. to add the handle field)
+* OpenStudio tracks node names so you must add the "\reference ConnectionObject" to the name field of HVAC components and "\object-list ConnectionNames" to nodes. This field in the EnergyPlus idd
 
-will look like this in the OpenStudio idd:
+        A4, \field Air Outlet Node Name
+            \required-field
+            \type node
 
-    A3, \field Air Inlet Node Name
-        \required-field
-        \type object-list
-        \object-list ConnectionNames
+    will look like this in the OpenStudio idd:
+
+        A3, \field Air Inlet Node Name
+            \required-field
+            \type object-list
+            \object-list ConnectionNames
 
 Below is an example of the same object in the Energy+.idd and the OpenStudio.idd file.
 
@@ -186,8 +189,33 @@ Since FanConstantVolume is the wrapper object, it calls a method of the impl obj
       this->setDouble(OS_Fan_ConstantVolumeFields::FanEfficiency,val);
     }
 
+### 3.3 Generating Source Code Files as a Starting Point
+
+### 3.4 Making Your Object Available to the Rest of OpenStudio
+At this point, the rest of OpenStudio doesn't know about the new objects you have added.  In order to tell it about these objects, you need to add references in the following files (model objects are added in alphabetical order):
+
+1. Register constructors in openstudiocore\src\model\model.cpp – this allows the model to create objects of this type
+
+        REGISTER_CONSTRUCTOR(ObjectName);
+        ...
+        REGISTER_COPYCONSTRUCTORS(ObjectName);
+
+2. Add includes in openstudiocore\src\model\ConcreteModelObjects.hpp - this provides a list of all model objects
+
+        #include <model/ObjectName.hpp>
+        ...
+        #include <model/ObjectName_Impl.hpp>
+
+3. openstudiocore\src\model\CMakeLists.txt - this adds your files to the Visual Studio project
+
+        ObjectName.hpp
+        ObjectName_Impl.hpp
+        ObjectName.cpp
+        ...
+        ObjectName_Impl.hpp
+
 ## 4. Testing Your Code
-OpenStudio contains thousands of files.  In order to ensure that a change in one file doesn’t break something in another file, tests are written for each new addition.  These tests are part of the OpenStudio source code and need to be run on your branch before you is integrated into OpenStudio.
+OpenStudio contains thousands of files.  In order to ensure that a change in one file doesn't break something in another file, tests are written for each new addition.  These tests are part of the OpenStudio source code and need to be run on your branch before you is integrated into OpenStudio.
 
 ### 4.1 Creating a Test File
 The test framework that OpenStudio uses is called gtest. To make a new test:
