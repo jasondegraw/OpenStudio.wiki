@@ -186,4 +186,35 @@ Since FanConstantVolume is the wrapper object, it calls a method of the impl obj
       this->setDouble(OS_Fan_ConstantVolumeFields::FanEfficiency,val);
     }
 
- 
+## 4. Testing Your Code
+OpenStudio contains thousands of files.  In order to ensure that a change in one file doesn’t break something in another file, tests are written for each new addition.  These tests are part of the OpenStudio source code and need to be run on your branch before you is integrated into OpenStudio.
+
+### 4.1 Creating a Test File
+The test framework that OpenStudio uses is called gtest. To make a new test:
+
+1. Open:  C:\Projects\OpenStudio_branch\openstudiocore\src\model\test
+2. Copy an existing test file to a new file called:  ObjectName_GTest.cpp
+3. Open C:\Projects\OpenStudio_branch\openstudiocore\src\model\CMakeLists.txt 
+4. and add a reference to ObjectName_GTest.cpp along with the other gtest files.
+
+### 4.2	Writing the Tests
+The test file should contain tests for each method in the object, (all setters, getters, etc.) as well as test that it connects and disconnects from a loop, can be removed, etc.  Each test is declared using either the TEST or TEST_F macros and should have a unique name.  The test body is all the code between the curly braces defining the test, this code is run each time the test is invoked.  Within the test body we can create and use model objects and make test assertions.  There are two primary types of assertions we can make.  Assertions starting with ASSERT halt the entire test if the test condition fails while those starting with EXPECT register a failure but allow the test continue. Like the source code, the best way to understand how to write your own tests is to look at and copy tests from similar, existing files.  Also, it is good practice to comment your test code to state what you are trying to test.  This makes code review faster and easier for everyone.
+
+A particularly well-commented example test file can be found at:
+
+    openstudiocore\Openstudiocore\src\model\test\CoilCoolingDXTwoSpeed_GTest.cpp
+
+### 4.3	Running the Tests
+Running Tests from Visual Studio
+This method assumes you will run the tests with VS rather than at the command line.
+
+1. Open:  OpenStudioCore.sln in VS
+2. Right click openstudio_model_tests :   	>   Set As Startup Project
+3. Right click openstudio_model_tests:		 >   Properties
+Configuration Properties:	 >    Debugging
+Command Arguments:	 >    --gtest_filter=*ObjectName*
+Working Directory:	C:\OpenStudio\build\OpenStudioCore-prefix\src\OpenStudioCore-build\Products\Debug
+4. VS > Play (green triangle at top of main VS screen)
+You can insert break points into the source code or the gtest to debug while the tests are running.  This can help you debug if a test is failing.
+5. The debug logs will come out as ModelFixtureTest.log at:
+C:\OpenStudio\build\OpenStudioCore-prefix\src\OpenStudioCore-build\Products\Debug
