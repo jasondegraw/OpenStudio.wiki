@@ -196,7 +196,7 @@ Since FanConstantVolume is the wrapper object, it calls a method of the impl obj
 ### 3.4 Making Your Object Available to the Rest of OpenStudio
 At this point, the rest of OpenStudio doesn't know about the new objects you have added.  In order to tell it about these objects, you need to add references in the following files (model objects are added in alphabetical order):
 
-1. Register constructors in openstudiocore\src\model\model.cpp – this allows the model to create objects of this type
+1. Register constructors in openstudiocore\src\model\Model.cpp – this allows the model to create objects of this type
 
         REGISTER_CONSTRUCTOR(ObjectName);
         ...
