@@ -204,9 +204,9 @@ At this point, the rest of OpenStudio doesn't know about the new objects you hav
 
 2. Add includes in openstudiocore\src\model\ConcreteModelObjects.hpp - this provides a list of all model objects
 
-        #include <model/ObjectName.hpp>
+        #include "ObjectName.hpp"
         ...
-        #include <model/ObjectName_Impl.hpp>
+        #include "ObjectName_Impl.hpp"
 
 3. Add file names to openstudiocore\src\model\CMakeLists.txt - this adds your files to the project build
 
