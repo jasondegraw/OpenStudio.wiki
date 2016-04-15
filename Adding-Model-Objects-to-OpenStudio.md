@@ -193,6 +193,26 @@ Since FanConstantVolume is the wrapper object, it calls a method of the impl obj
 
 ### 3.3 Generating Source Code Files as a Starting Point
 
+The files that are needed to describe a model object can be written by hand.  However, there is a script that can be used to generate files as a starting point.  These files won’t have all of the functionality that needs to be included, but will start you off of the right path.  The project will need to be built using the latest OpenStudio.idd file before running this script in order to correctly generate classes for your object.
+
+1. Open a command prompt
+
+    cd C:\Projects\OpenStudio_branch\developer\ruby
+
+2. Generate new files using the 'GenerateClass.rb' script
+
+    ruby -I"C:\Projects\OpenStudio_branch\build\OpenStudioCore-prefix\src\OpenStudioCore-build\ruby\Debug" GenerateClass.rb  -s "model" -c "ObjectName" -b "BaseClassName" -o exit
+"C:\Projects\OpenStudio_branch\openstudiocore\src\model" -p -q -i "OS:ObjectName""
+
+"C:\Program Files\OpenStudio 1.11.0\ruby-install\ruby\bin\ruby.exe" -I "..\..\build-msvc-x64\OSCore-prefix\src\OSCore-build\ruby\Debug" GenerateClass.rb -s "model" -c "AirflowNetworkMultiZoneSurface" -b "ModelObject" -o "..\..\openstudiocore\src\model" -p -q -i "OS:AirflowNetwork:MultiZoneSurface"
+
+c:\Users\jdegraw\Projects\OpenStudio\developer\ruby>c:\Users\jdegraw\Projects\OpenStudio\build-msvc-x64\Ruby-prefix\src\Ruby\bin\ruby.exe -I c:\Users\jdegraw\Projects\OpenStudio2016\build-msvc-x64\OSCore-prefix\src\OSCore-build\ruby\Debug GenerateClass.rb -s "model" -c "AirflowNetworkMultiZoneSurface" -b "ModelObject" -o "..\..\openstudiocore\src\model" -p -q -i "OS:AirflowNetwork:MultiZoneSurface"
+
+3. Paste second command above, replacing ObjectName with the actual object name and BaseClassName with the desired base class name.  The OS:ObjectName should match the OpenStudio.idd.  Press Enter.
+4. Open:  C:\Projects\OpenStudio_branch\openstudiocore\src\model.  You should see 3 new files for your component.
+5. Commit these files to your Branch by Right-Clicking on the files and selecting SVN Add then clicking SVN Commit.  Remember, you’ll need the [#identifier] in the commit message, along with a description of what you are doing.  In this case, something like “adding new files for ObjectName.”
+
+
 ### 3.4 Making Your Object Available to the Rest of OpenStudio
 At this point, the rest of OpenStudio doesn't know about the new objects you have added.  In order to tell it about these objects, you need to add references in the following files (model objects are added in alphabetical order):
 
